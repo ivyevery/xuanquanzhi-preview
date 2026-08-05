@@ -8,10 +8,8 @@
 
 | 版本 | 适用设备 | 链接 |
 |------|----------|------|
-| 桌面版 | 电脑浏览器 | `https://<你的用户名>.github.io/<仓库名>/index.single.html` |
-| 手机版 | 手机 / 微信内置浏览器 | `https://<你的用户名>.github.io/<仓库名>/mobile.single.html` |
-
-> 链接中的 `<你的用户名>` 和 `<仓库名>` 需要等 GitHub Pages 开启后替换为实际值。
+| 桌面版 | 电脑浏览器 | [https://ivyevery.github.io/xuanquanzhi-preview/index.single.html](https://ivyevery.github.io/xuanquanzhi-preview/index.single.html) |
+| 手机版 | 手机 / 微信内置浏览器 | [https://ivyevery.github.io/xuanquanzhi-preview/mobile.single.html](https://ivyevery.github.io/xuanquanzhi-preview/mobile.single.html) |
 
 ## 如何给反馈
 
