@@ -9,7 +9,7 @@
 """
 import os, re, base64, mimetypes, sys, json
 
-EXTS = ('.png', '.jpg', '.jpeg', '.webp', '.mp3', '.wav', '.ogg', '.svg')
+EXTS = ('.png', '.jpg', '.jpeg', '.webp', '.mp3', '.wav', '.ogg', '.svg', '.ico')
 
 
 def encode_asset(full_path, ref):
