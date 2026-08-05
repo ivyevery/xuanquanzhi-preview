@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>悬泉置 · 结局预览 Ending Preview</title>
+<style>
+:root{
+  --earth:#C4956A;--earth-l:#e3c288;--sand:#e8dcc8;
+  --ending-scroll-duration:60s;
+  --ending-scroll-delay:3s;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:"Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;
+  background:#101d23;color:#fff;overflow:hidden;
+}
+#screen-ending{
+  position:fixed;inset:0;background:#101d23;
+}
+.ending-stage{position:relative;width:100%;height:100%;overflow:hidden;}
+.ending-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;}
+.ending-bg.active{opacity:1;}
+.ending-shade{position:absolute;inset:0;background:rgba(16,12,8,.35);pointer-events:none;}
+.ending-glass{
+  position:absolute;left:50%;bottom:12%;transform:translateX(-50%);
+  width:min(720px,90vw);max-height:74vh;
+  background:rgba(12,20,26,.28);border:1px solid rgba(196,149,106,.35);
+  border-radius:14px;padding:30px 40px;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  box-shadow:0 10px 44px rgba(0,0,0,.35);
+  overflow:hidden;z-index:3;
+}
+.ending-scroll{
+  font-family:"Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;
+  font-size:17px;line-height:1.9;letter-spacing:1.5px;color:rgba(255,255,255,.9);
+  text-align:center;
+}
+.ending-scroll p{margin:14px 0;}
+.ending-scroll .en{font-family:Georgia,serif;font-style:italic;font-size:13px;line-height:1.6;letter-spacing:.5px;color:rgba(255,255,255,.9);}
+.ending-scroll .ending-title{font-size:26px;margin-bottom:4px;}
+.ending-scroll .ending-subtitle{font-size:13px;margin-bottom:22px;}
+.controls{
+  position:absolute;bottom:22px;right:22px;z-index:10;
+  display:flex;gap:10px;
+}
+.controls button{
+  background:rgba(16,29,35,.72);border:1px solid var(--earth);color:var(--earth-l);
+  padding:6px 16px;font-size:12px;letter-spacing:1px;border-radius:4px;cursor:pointer;font-family:inherit;
+}
+.controls button.active{background:var(--earth);color:#1d3f4c;}
+.start-overlay{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(12,20,26,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.start-overlay.hidden{display:none;}
+.start-card{
+  background:rgba(12,20,26,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  border:1px solid rgba(196,149,106,.35);border-radius:14px;
+  padding:40px 56px;box-shadow:0 10px 44px rgba(0,0,0,.35);
+  text-align:center;
+}
+.start-card h2{font-size:26px;letter-spacing:4px;color:var(--sand);margin-bottom:8px;font-family:"Source Han Serif SC","Noto Serif SC",serif;}
+.start-card p{font-size:14px;color:#d8cdb6;margin-bottom:24px;font-family:Georgia,serif;font-style:italic;}
+.start-card button{font-size:14px;padding:10px 28px;}
+.note{
+  position:absolute;top:14px;left:14px;z-index:10;
+  background:rgba(16,29,35,.72);border:1px solid var(--earth);color:var(--earth-l);
+  padding:6px 12px;font-size:11px;letter-spacing:1px;border-radius:4px;
+}
+@media(max-width:720px){
+  .ending-glass{width:min(92vw,440px);padding:20px 24px;bottom:14%;max-height:68vh;}
+  .ending-scroll{font-size:15px;line-height:1.8;}
+  .ending-scroll .ending-title{font-size:22px;}
+  .controls{bottom:14px;right:14px;gap:6px;}
+  .controls button{padding:5px 12px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+<div id="screen-ending">
+  <div class="ending-stage">
+    <img class="ending-bg active" id="bg-h" src="assets/ending_bg_h.jpg" alt="">
+    <img class="ending-bg" id="bg-v" src="assets/ending_bg_v.jpg" alt="">
+    <div class="ending-shade"></div>
+    <div class="ending-glass" id="ending-glass"><div class="ending-scroll" id="ending-scroll"></div></div>
+    <div class="note">结局预览 · 点击开始按钮后自动播放风声+古琴 · 切换 A/B/C 保持播放</div>
+    <div class="controls">
+      <button onclick="show('A')" id="btn-A">结局A</button>
+      <button onclick="show('B')" id="btn-B">结局B</button>
+      <button onclick="show('C')" id="btn-C">结局C</button>
+      <button onclick="toggleSound()" id="btn-sound">静音</button>
+      <button onclick="backToGame()">返回游戏 · Back</button>
+    </div>
+    <div class="start-overlay" id="start-overlay">
+      <div class="start-card">
+        <h2>结局预览</h2>
+        <p>Ending Preview</p>
+        <button class="btn" onclick="startPreview()">点击开始预览 · Tap to Start</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const isMobile=window.innerWidth<=720;
+document.getElementById('bg-h').classList.toggle('active',!isMobile);
+document.getElementById('bg-v').classList.toggle('active',isMobile);
+window.addEventListener('resize',()=>{
+  const m=window.innerWidth<=720;
+  document.getElementById('bg-h').classList.toggle('active',!m);
+  document.getElementById('bg-v').classList.toggle('active',m);
+});
+
+const ENDINGS={
+  A:{
+    html:`
+    <div class="ending-title">汗简长青</div>
+    <div class="ending-subtitle en">EVERGREEN SLIPS — PERFECT ENDING</div>
+    <p>两千年前。谭堂抱着安归，和张伯站在传舍门口，向你挥手。风吹过，苜蓿草摇晃。你想说些什么——但风又起了。风越来越大。坞堡的轮廓开始模糊，戍卒的声音开始远去，手里的木简，又变回了研究笔记。你闭上眼睛。</p>
+    <p>——再睁眼时，你站在博物馆外的台阶上。夕阳西下，风还在吹。手里的研究笔记，翻到了最后一页：「悬泉置汉简共 35,000 余枚，记录了公元前 111 年至公元 107 年间丝绸之路的万千故事。」</p>
+    <p>你合上笔记。抬头看向远方——兰州市区的高楼大厦之外，是祁连山的轮廓。风从那里来。两千年前，也是这样。</p>
+    <p class="en">Xuanquanzhi: over 35,000 Han slips, 111 BCE – 107 CE. Two thousand years later, they still speak of peace, openness, and exchange.</p>
+    `
+  },
+  B:{
+    html:`
+    <div class="ending-title">简断编绝</div>
+    <div class="ending-subtitle en">Broken Slips, Severed Threads — The Regretful Ending</div>
+    <p>博物馆展厅里，你负责的展柜标签显示「研究未完成」。导览屏缓缓亮起：「历史研究总有遗憾。许多简牍因残缺、虫蛀、水渍而意义难明，正如许多历史细节，已永远消逝在大漠风沙中。」你走出博物馆。风还在吹——但它没有带你回去。它只是掀动你的衣角，绕过门口的展牌，向更远的地方去了。丝绸之路地图上，悬泉置的光点忽明忽暗。</p>
+    <p>——两千年前。于阗使团因接待不周而怨声载道，朝廷问责的文书抵达悬泉置，置啬夫被降职。张伯和谭堂的友谊，被迫中断在一张密令里。你站在坞院大门，看远去的使团扬尘，手中的简牍被风吹散了几枚。你弯腰去拾，风却把其中一枚卷上天空——它飞过角墩，飞过驿道，落进两千年的风沙里，再也没有被找到。</p>
+    <p class="en">Research always has its regrets. Many slips are illegible from decay and worms — as many details of history are forever lost to the desert wind.</p>
+    `
+  },
+  C:{
+    html:`
+    <div class="ending-title">私简公心</div>
+    <div class="ending-subtitle en">A Private Slip, A Public Heart — The Hidden Ending</div>
+    <p>博物馆闭馆后，你独自留在展厅。月光透过玻璃穹顶，照在浮屠简上。你翻开研究笔记，在学术注释的空白处，写下一行小字：「历史不仅有宏大的外交与战争，还有小人物在缝隙中守护的温情。」你合上笔记，推开博物馆的门。夜风迎面而来——很轻，很熟悉，像是认得你。它绕过你，吹进展厅，掀动了展签的一角。导览屏没有弹出官方注释——但你的笔记被扫描进了博物馆的数字档案，标注为「研究者个人批注」。丝绸之路地图上，悬泉置的光点旁，多了一颗很小但很亮的星。</p>
+    <p>——多年以后，谭堂的孙子「安归」长大成人，成为悬泉置的新一代译使。他腰间挂着张伯送的于阗玉佩，和你当年那枚正好成对。风掠过驿道，苜蓿草低伏又抬起。历史没有记载你的名字，但悬泉置的邮驿路上，多了一个关于「那位不愿留名的译使」的传说——每一阵风过，就有人再讲一遍。</p>
+    <p class="en">History records no name of yours. Yet on the postal roads of Xuanquanzhi, a legend persists — of the interpreter-courier who never left a name.</p>
+    `
+  }
+};
+
+let bgm=null,wind=null,soundOn=false,bgmTimer=null;
+function fadeInBgm(delayMs=2500,fadeInMs=1500){
+  if(!bgm){bgm=new Audio('assets/audio/bgm_intro.mp3');bgm.loop=true;bgm.volume=0;}
+  bgmTimer=setTimeout(()=>{
+    if(!bgm)return;
+    bgm.play().catch(()=>{});
+    let vol=0;
+    const step=0.85/(fadeInMs/40);
+    const t=setInterval(()=>{
+      vol+=step;
+      if(vol>=0.85){if(bgm)bgm.volume=0.85;clearInterval(t);}
+      else if(bgm)bgm.volume=vol;
+    },40);
+  },delayMs);
+}
+function playSound(){
+  fadeInBgm(2500,1500);
+  if(!wind){wind=new Audio('assets/audio/wind_ending.wav');wind.volume=0.85;}
+  wind.currentTime=0;
+  wind.play().catch(()=>{});
+  soundOn=true;document.getElementById('btn-sound').textContent='声音';
+}
+function stopSound(){
+  if(bgmTimer){clearTimeout(bgmTimer);bgmTimer=null;}
+  if(bgm){bgm.pause();bgm.currentTime=0;bgm.volume=0;}
+  if(wind){wind.pause();wind.currentTime=0;}
+  soundOn=false;document.getElementById('btn-sound').textContent='静音';
+}
+function toggleSound(){if(soundOn)stopSound();else playSound();}
+function backToGame(){
+  stopSound();
+  if(window.history.length>1)window.history.back();
+  else window.location.href='index.html';
+}
+
+let scrollAnim=null;
+function startScroll(){
+  const scroll=document.getElementById('ending-scroll');
+  const glass=document.getElementById('ending-glass');
+  if(!scroll||!glass)return;
+  if(scrollAnim){scrollAnim.cancel();scrollAnim=null;}
+  scroll.style.transform='translateY(0)';
+  const H=scroll.scrollHeight;
+  const style=getComputedStyle(glass);
+  const padTop=parseFloat(style.paddingTop)||0;
+  const padBottom=parseFloat(style.paddingBottom)||0;
+  const contentHeight=glass.clientHeight-padTop-padBottom;
+  const endY=Math.max(0,H-contentHeight+40);
+  if(endY<=0)return;
+  scrollAnim=scroll.animate([
+    {transform:'translateY(0)'},
+    {transform:`translateY(-${endY}px)`}
+  ],{
+    duration:15000,
+    delay:1000,
+    fill:'forwards',
+    easing:'linear'
+  });
+}
+function cancelScroll(){
+  if(scrollAnim){scrollAnim.cancel();scrollAnim=null;}
+  const scroll=document.getElementById('ending-scroll');if(scroll)scroll.style.transform='translateY(0)';
+}
+
+function startPreview(){
+  document.getElementById('start-overlay').classList.add('hidden');
+  playSound();
+  show('A');
+}
+function show(key){
+  document.getElementById('ending-scroll').innerHTML=ENDINGS[key].html;
+  ['btn-A','btn-B','btn-C'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('btn-'+key).classList.add('active');
+  if(!soundOn)playSound();
+  requestAnimationFrame(()=>startScroll());
+}
+</script>
+</body>
+</html>
